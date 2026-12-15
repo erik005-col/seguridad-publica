@@ -2,7 +2,6 @@
   const data = window.OBSERVATORIO_DATA;
   if (!data) return;
 
-  // Estado de la aplicación
   const state = {
     search: "",
     category: "all",
@@ -13,15 +12,14 @@
     darkTiles: false
   };
 
-  // Referencias DOM
   const els = {
     ensuResumen: document.getElementById("ensu-resumen"),
     kpiTotal: document.getElementById("kpi-total"),
     kpiPromedio: document.getElementById("kpi-promedio"),
     kpiAltos: document.getElementById("kpi-altos"),
     kpiTopCat: document.getElementById("kpi-top-cat"),
+    categoryTabs: document.getElementById("category-tabs"),
     searchInput: document.getElementById("search-input"),
-    categoryFilter: document.getElementById("category-filter"),
     riskFilter: document.getElementById("risk-filter"),
     btnReset: document.getElementById("btn-reset"),
     btnMapTheme: document.getElementById("btn-map-theme"),
@@ -38,6 +36,7 @@
     detailCp: document.getElementById("detail-cp"),
     detailProblematica: document.getElementById("detail-problematica"),
     detailDelitos: document.getElementById("detail-delitos"),
+    detailFactors: document.getElementById("detail-factors"),
     detailAnalisis: document.getElementById("detail-analisis"),
     detailCpted: document.getElementById("detail-cpted"),
     detailCoords: document.getElementById("detail-coords"),
@@ -46,14 +45,17 @@
     tableCount: document.getElementById("table-count")
   };
 
-  // Inicializar contexto y filtros
   els.ensuResumen.textContent = data.contextoEnsu.resumen;
 
+  // Poblar pestañas de categoría y simbología
   Object.entries(data.categorias).forEach(([key, cat]) => {
-    const opt = document.createElement("option");
-    opt.value = key;
-    opt.textContent = cat.label;
-    els.categoryFilter.appendChild(opt);
+    const count = data.colonias.filter((c) => c.categoria === key).length;
+    const tab = document.createElement("button");
+    tab.type = "button";
+    tab.className = "tab-btn";
+    tab.dataset.category = key;
+    tab.textContent = `${cat.label} (${count})`;
+    els.categoryTabs.appendChild(tab);
 
     const legendItem = document.createElement("span");
     legendItem.className = "legend-item";
@@ -61,35 +63,31 @@
     els.mapLegend.appendChild(legendItem);
   });
 
-  // Inicializar mapa Leaflet
+  // Inicializar mapa OpenStreetMap
   const map = L.map("map", {
     center: data.centroMapa,
     zoom: data.zoomInicial,
     scrollWheelZoom: true
   });
 
-  const osmLayer = L.tileLayer(
-    "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    {
-      attribution: "&copy; OpenStreetMap contributors",
-      maxZoom: 19
-    }
-  );
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap contributors",
+    maxZoom: 19
+  }).addTo(map);
 
-  osmLayer.addTo(map);
   const mapEl = document.getElementById("map");
   const markersLayer = L.layerGroup().addTo(map);
   const markerById = new Map();
 
-  // Instancias de gráficas Chart.js
   let rankingChart = null;
   let categoriesChart = null;
   let radarChart = null;
   let hoursChart = null;
 
-  Chart.defaults.color = "#cbd5e1";
-  Chart.defaults.borderColor = "rgba(148, 163, 184, 0.15)";
-  Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+  // Estética editorial para Chart.js
+  Chart.defaults.color = "#57534e";
+  Chart.defaults.borderColor = "#e5e0d5";
+  Chart.defaults.font.family = "'Plus Jakarta Sans', system-ui, sans-serif";
 
   function getFilteredColonias() {
     const term = state.search.trim().toLowerCase();
@@ -122,8 +120,7 @@
       return;
     }
 
-    const avg =
-      filtered.reduce((acc, item) => acc + item.indiceRiesgo, 0) / filtered.length;
+    const avg = filtered.reduce((acc, item) => acc + item.indiceRiesgo, 0) / filtered.length;
     els.kpiPromedio.textContent = avg.toFixed(1);
 
     const altos = filtered.filter((item) => item.riesgoNivel === "Alto").length;
@@ -144,14 +141,14 @@
     filtered.forEach((col) => {
       const catColor = data.categorias[col.categoria].color;
       const isSelected = col.id === state.selectedId;
-      const radius = Math.max(8, col.indiceRiesgo / 5.5) + (isSelected ? 4 : 0);
+      const radius = Math.max(8, col.indiceRiesgo / 5.8) + (isSelected ? 4 : 0);
 
       const marker = L.circleMarker([col.lat, col.lng], {
         radius,
-        color: isSelected ? "#ffffff" : catColor,
-        weight: isSelected ? 3 : 2,
+        color: isSelected ? "#161615" : catColor,
+        weight: isSelected ? 3 : 1.75,
         fillColor: catColor,
-        fillOpacity: isSelected ? 0.92 : 0.72
+        fillOpacity: isSelected ? 0.95 : 0.72
       });
 
       marker.bindPopup(`
@@ -186,7 +183,7 @@
     els.detailSector.textContent = `Sector ${col.sector}`;
     els.detailNombre.textContent = col.nombre;
     els.detailRiskBadge.textContent = `Riesgo ${col.riesgoNivel}`;
-    els.detailRiskBadge.className = `risk-badge ${getRiskClass(col.riesgoNivel)}`;
+    els.detailRiskBadge.className = `risk-stamp ${getRiskClass(col.riesgoNivel)}`;
     els.detailScore.textContent = `${col.indiceRiesgo} / 100`;
     els.detailHorario.textContent = col.horarioCritico;
     els.detailCp.textContent = col.cp;
@@ -200,9 +197,30 @@
       els.detailDelitos.appendChild(span);
     });
 
+    const factorList = [
+      ["Vulnerabilidad social", col.factoresCriminologicos.vulnerabilidadSocial],
+      ["Déficit CPTED", col.factoresCriminologicos.deficitCpted],
+      ["Riesgo patrimonial", col.factoresCriminologicos.incidenciaPatrimonial],
+      ["Narcomenudeo / adicc.", col.factoresCriminologicos.narcomenudeoAdicciones],
+      ["Violencia intrafamiliar", col.factoresCriminologicos.violenciaIntrafamiliar]
+    ];
+    const barColor = data.categorias[col.categoria].color;
+
+    els.detailFactors.innerHTML = "";
+    factorList.forEach(([label, val]) => {
+      const row = document.createElement("div");
+      row.className = "factor-row";
+      row.innerHTML = `
+        <span>${label}</span>
+        <div class="factor-track"><div class="factor-fill" style="width:${val}%;background:${barColor}"></div></div>
+        <span class="factor-val">${val}</span>
+      `;
+      els.detailFactors.appendChild(row);
+    });
+
     els.detailAnalisis.textContent = col.analisis;
     els.detailCpted.textContent = col.recomendacionCpted;
-    els.detailCoords.textContent = `Coord. aprox.: ${col.lat.toFixed(4)}° N, ${col.lng.toFixed(4)}° O`;
+    els.detailCoords.textContent = `Referencia cartográfica: ${col.lat.toFixed(4)}° N, ${col.lng.toFixed(4)}° O`;
   }
 
   function renderTable(filtered) {
@@ -217,9 +235,7 @@
       }
 
       if (typeof valA === "string") {
-        return state.sortAsc
-          ? valA.localeCompare(valB, "es")
-          : valB.localeCompare(valA, "es");
+        return state.sortAsc ? valA.localeCompare(valB, "es") : valB.localeCompare(valA, "es");
       }
       return state.sortAsc ? valA - valB : valB - valA;
     });
@@ -229,7 +245,7 @@
 
     if (sorted.length === 0) {
       const tr = document.createElement("tr");
-      tr.innerHTML = `<td colspan="6" style="text-align:center;color:#94a3b8;">No hay colonias que coincidan con los filtros actuales.</td>`;
+      tr.innerHTML = `<td colspan="6" style="text-align:center;color:#57534e;">Sin colonias coincidentes con el filtro actual.</td>`;
       els.tableBody.appendChild(tr);
       return;
     }
@@ -242,9 +258,9 @@
         <td><strong>${col.nombre}</strong></td>
         <td>${col.sector}</td>
         <td>${col.problematicaPrincipal}</td>
-        <td><span class="risk-badge ${getRiskClass(col.riesgoNivel)}">${col.riesgoNivel}</span></td>
-        <td><span style="font-family:'JetBrains Mono',monospace;font-weight:600">${col.indiceRiesgo}</span></td>
-        <td><button type="button" class="btn-table" data-id="${col.id}">Ubicar en mapa</button></td>
+        <td><span class="risk-stamp ${getRiskClass(col.riesgoNivel)}">${col.riesgoNivel}</span></td>
+        <td><span style="font-family:'IBM Plex Mono',monospace;font-weight:600">${col.indiceRiesgo}</span></td>
+        <td><button type="button" class="btn-table" data-id="${col.id}">Ubicar</button></td>
       `;
 
       tr.querySelector("button").addEventListener("click", () => {
@@ -268,10 +284,10 @@
         labels,
         datasets: [
           {
-            label: "Índice ponderado (didáctico)",
+            label: "Índice ponderado",
             data: values,
             backgroundColor: colors,
-            borderRadius: 6
+            borderRadius: 2
           }
         ]
       },
@@ -289,10 +305,7 @@
           legend: { display: false },
           tooltip: {
             callbacks: {
-              afterLabel: (ctx) => {
-                const col = sorted[ctx.dataIndex];
-                return `Problemática: ${col.problematicaPrincipal}`;
-              }
+              afterLabel: (ctx) => sorted[ctx.dataIndex].problematicaPrincipal
             }
           }
         },
@@ -330,7 +343,7 @@
           {
             data: values,
             backgroundColor: colors,
-            borderColor: "#162033",
+            borderColor: "#fbfaf7",
             borderWidth: 2
           }
         ]
@@ -338,11 +351,11 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        cutout: "58%",
+        cutout: "56%",
         plugins: {
           legend: {
             position: "bottom",
-            labels: { boxWidth: 12, padding: 14 }
+            labels: { boxWidth: 11, padding: 12 }
           }
         }
       }
@@ -351,7 +364,7 @@
 
   function renderRadarChart() {
     const selected = data.colonias.find((c) => c.id === state.selectedId) || data.colonias[0];
-    els.radarSubtitle.textContent = `Comparativa: ${selected.nombre} vs. promedio de polígonos`;
+    els.radarSubtitle.textContent = `${selected.nombre} frente al promedio de los 16 sectores`;
 
     const keys = [
       "vulnerabilidadSocial",
@@ -364,7 +377,7 @@
       "Vulnerabilidad social",
       "Déficit CPTED",
       "Riesgo patrimonial",
-      "Adicciones / narcomenudeo",
+      "Narcomenudeo / adicc.",
       "Violencia intrafamiliar"
     ];
 
@@ -385,15 +398,15 @@
             label: selected.nombre,
             data: selectedValues,
             borderColor: selectedColor,
-            backgroundColor: `${selectedColor}33`,
+            backgroundColor: `${selectedColor}26`,
             pointBackgroundColor: selectedColor
           },
           {
-            label: "Promedio de los 16 sectores",
+            label: "Promedio ciudad (16 zonas)",
             data: avgValues,
-            borderColor: "#94a3b8",
-            backgroundColor: "rgba(148, 163, 184, 0.15)",
-            pointBackgroundColor: "#94a3b8"
+            borderColor: "#57534e",
+            backgroundColor: "rgba(87, 83, 78, 0.12)",
+            pointBackgroundColor: "#57534e"
           }
         ]
       },
@@ -404,9 +417,7 @@
           r: {
             min: 0,
             max: 100,
-            ticks: { stepSize: 25, backdropColor: "transparent" },
-            grid: { color: "rgba(148, 163, 184, 0.2)" },
-            angleLines: { color: "rgba(148, 163, 184, 0.2)" }
+            ticks: { stepSize: 25, backdropColor: "transparent" }
           }
         },
         plugins: {
@@ -426,18 +437,18 @@
           {
             label: "Delitos patrimoniales (casa / vehículo / comercio)",
             data: data.tendenciaHoraria.patrimonial,
-            borderColor: "#f97316",
-            backgroundColor: "rgba(249, 115, 22, 0.16)",
+            borderColor: "#c2410c",
+            backgroundColor: "rgba(194, 65, 12, 0.12)",
             fill: true,
-            tension: 0.36
+            tension: 0.34
           },
           {
             label: "Violencia intrafamiliar, riñas y faltas nocturnas",
             data: data.tendenciaHoraria.violenciaRinas,
-            borderColor: "#a855f7",
-            backgroundColor: "rgba(168, 85, 247, 0.16)",
+            borderColor: "#6d28d9",
+            backgroundColor: "rgba(109, 40, 217, 0.12)",
             fill: true,
-            tension: 0.36
+            tension: 0.34
           }
         ]
       },
@@ -478,6 +489,12 @@
     }
   }
 
+  function syncTabButtons() {
+    els.categoryTabs.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.category === state.category);
+    });
+  }
+
   function updateAll() {
     const filtered = getFilteredColonias();
     if (filtered.length > 0 && !filtered.some((c) => c.id === state.selectedId)) {
@@ -493,14 +510,17 @@
     renderRadarChart();
   }
 
-  // Eventos de filtros y botones
-  els.searchInput.addEventListener("input", (e) => {
-    state.search = e.target.value;
+  // Eventos
+  els.categoryTabs.addEventListener("click", (e) => {
+    const btn = e.target.closest(".tab-btn");
+    if (!btn) return;
+    state.category = btn.dataset.category;
+    syncTabButtons();
     updateAll();
   });
 
-  els.categoryFilter.addEventListener("change", (e) => {
-    state.category = e.target.value;
+  els.searchInput.addEventListener("input", (e) => {
+    state.search = e.target.value;
     updateAll();
   });
 
@@ -515,8 +535,8 @@
     state.risk = "all";
     state.selectedId = data.colonias[0].id;
     els.searchInput.value = "";
-    els.categoryFilter.value = "all";
     els.riskFilter.value = "all";
+    syncTabButtons();
     map.flyTo(data.centroMapa, data.zoomInicial, { duration: 0.5 });
     updateAll();
   });
@@ -524,6 +544,7 @@
   els.btnMapTheme.addEventListener("click", () => {
     state.darkTiles = !state.darkTiles;
     mapEl.classList.toggle("map-dark", state.darkTiles);
+    els.btnMapTheme.textContent = state.darkTiles ? "Modo claro" : "Modo nocturno";
   });
 
   els.btnMapCenter.addEventListener("click", () => {
@@ -547,7 +568,6 @@
     });
   });
 
-  // Render inicial
   renderHoursChart();
   updateAll();
 })();

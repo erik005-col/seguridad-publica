@@ -21,23 +21,23 @@ window.OBSERVATORIO_DATA = {
   categorias: {
     alto_impacto: {
       label: "Alto impacto y privación",
-      color: "#ef4444"
+      color: "#b91c1c"
     },
     robo_casa: {
       label: "Robo a casa habitación",
-      color: "#f97316"
+      color: "#c2410c"
     },
     robo_vehiculo: {
       label: "Robo de vehículo",
-      color: "#eab308"
+      color: "#a16207"
     },
     violencia_narco: {
       label: "Violencia familiar y narcomenudeo",
-      color: "#a855f7"
+      color: "#6d28d9"
     },
     faltas_rinas: {
-      label: "Faltas administrativas, riñas y robo menor",
-      color: "#38bdf8"
+      label: "Faltas, riñas y robo menor",
+      color: "#0369a1"
     }
   },
   colonias: [

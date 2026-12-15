@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Observatorio Criminológico Urbano | Los Mochis, Sinaloa</title>
+  <title>Radiografía del Riesgo Urbano — Los Mochis, Sinaloa</title>
   <meta
     name="description"
-    content="Proyecto académico de criminología sobre análisis territorial, incidencia delictiva y prevención situacional en colonias de Los Mochis, Ahome, Sinaloa."
+    content="Atlas escolar de criminología sobre incidencia delictiva, prevención situacional y factores de riesgo en colonias de Los Mochis, Ahome, Sinaloa."
   />
 
-  <!-- Google Fonts -->
+  <!-- Tipografía editorial + técnica -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
 
@@ -28,271 +28,245 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <div class="brand">
-        <span class="brand-badge" aria-hidden="true">OC</span>
-        <div>
-          <p class="brand-kicker">Proyecto Escolar · Criminología</p>
-          <h1 class="brand-title">Observatorio Territorial de Seguridad Pública</h1>
-        </div>
+  <!-- Masthead editorial -->
+  <header class="masthead">
+    <div class="container masthead-top">
+      <div class="masthead-meta">
+        <span>DOSSIER DE CRIMINOLOGÍA APLICADA</span>
+        <span class="dot-sep" aria-hidden="true">·</span>
+        <span>LOS MOCHIS, AHOME, SINALOA</span>
       </div>
-
-      <nav class="topnav" aria-label="Navegación principal">
-        <a href="#mapa-seccion">Mapa</a>
+      <nav class="masthead-nav" aria-label="Secciones del informe">
+        <a href="#mapa-seccion">Atlas</a>
         <a href="#estadisticas-seccion">Gráficas</a>
-        <a href="#tabla-seccion">Colonias</a>
-        <a href="#marco-teorico">Marco Teórico</a>
-        <button id="btn-print" type="button" class="btn-outline" title="Imprimir o guardar como PDF">
-          Exportar PDF
-        </button>
+        <a href="#tabla-seccion">Archivo</a>
+        <a href="#marco-teorico">Metodología</a>
+        <button id="btn-print" type="button" class="btn-ink-sm">Imprimir / PDF</button>
       </nav>
     </div>
   </header>
 
   <main class="container">
-    <!-- Hero / Contexto -->
-    <section class="hero">
-      <div class="hero-content">
-        <div class="pill-row">
-          <span class="pill pill-accent">Los Mochis, Ahome, Sinaloa</span>
-          <span class="pill">Análisis Geoespacial y Situacional</span>
-          <span class="pill pill-warn">Uso Didáctico Académico</span>
-        </div>
-        <h2>Diagnóstico criminológico de polígonos urbanos prioritarios</h2>
-        <p class="hero-lead">
-          Aunque <strong>Los Mochis</strong> se mantiene de forma constante entre las ciudades con
-          <strong>menor percepción de inseguridad en México</strong> (ENSU-INEGI), la evidencia
-          criminológica muestra que el delito se concentra en micro-zonas específicas según factores
-          ambientales, socioeconómicos y de oportunidad.
+    <!-- Portada asimétrica tipo reportaje -->
+    <section class="editorial-hero">
+      <div class="hero-main">
+        <p class="eyebrow">Seguridad Pública y Territorio · Proyecto Escolar</p>
+        <h1>¿Dónde se concentra el riesgo urbano en Los Mochis?</h1>
+        <p class="lead">
+          En las encuestas nacionales de percepción (ENSU-INEGI), Los Mochis suele ubicarse entre las ciudades
+          con menor sensación de inseguridad del país. Sin embargo, al bajar la lupa a nivel de calle y colonia,
+          los llamados al 911 y los reportes preventivos revelan polígonos muy distintos según el tipo de delito:
+          desde robos patrimoniales en zonas residenciales hasta violencia familiar y narcomenudeo en sectores periféricos.
         </p>
       </div>
 
-      <aside class="ensu-card" aria-label="Contexto estadístico ENSU">
-        <h3>Paradoja urbana: percepción vs. micro-polígonos</h3>
-        <p id="ensu-resumen"></p>
-        <div class="ensu-tags">
-          <span>SSyPC Ahome · 911</span>
-          <span>INEGI · ENSU</span>
-          <span>Enfoque CPTED</span>
-        </div>
+      <aside class="hero-summary" aria-label="Resumen de datos en pantalla">
+        <div class="summary-header">Resumen del muestreo</div>
+        <dl class="summary-stats">
+          <div>
+            <dt>Colonias mapeadas</dt>
+            <dd id="kpi-total">16</dd>
+          </div>
+          <div>
+            <dt>Índice medio (0–100)</dt>
+            <dd id="kpi-promedio">0</dd>
+          </div>
+          <div>
+            <dt>Prioridad alta</dt>
+            <dd class="text-crimson" id="kpi-altos">0</dd>
+          </div>
+          <div class="stat-wide">
+            <dt>Foco predominante en vista</dt>
+            <dd class="dd-sm" id="kpi-top-cat">—</dd>
+          </div>
+        </dl>
+        <p class="summary-note" id="ensu-resumen"></p>
       </aside>
     </section>
 
-    <!-- KPI Cards -->
-    <section class="kpi-grid" aria-label="Indicadores generales">
-      <article class="kpi-card">
-        <span class="kpi-label">Colonias en vista</span>
-        <strong class="kpi-value" id="kpi-total">0</strong>
-        <span class="kpi-sub">de 16 sectores mapeados</span>
-      </article>
-      <article class="kpi-card">
-        <span class="kpi-label">Índice promedio (didáctico)</span>
-        <strong class="kpi-value" id="kpi-promedio">0</strong>
-        <span class="kpi-sub">escala ponderada 0–100</span>
-      </article>
-      <article class="kpi-card">
-        <span class="kpi-label">Polígonos de riesgo Alto</span>
-        <strong class="kpi-value kpi-danger" id="kpi-altos">0</strong>
-        <span class="kpi-sub">atención prioritaria</span>
-      </article>
-      <article class="kpi-card">
-        <span class="kpi-label">Problemática más frecuente</span>
-        <strong class="kpi-value kpi-small" id="kpi-top-cat">—</strong>
-        <span class="kpi-sub">según filtro activo</span>
-      </article>
-    </section>
+    <!-- Barra de filtros limpia -->
+    <section class="control-strip" aria-label="Filtros del atlas">
+      <div class="category-tabs" id="category-tabs" role="group" aria-label="Filtrar por problemática">
+        <button type="button" class="tab-btn active" data-category="all">Todas (16)</button>
+      </div>
 
-    <!-- Controles / Filtros -->
-    <section class="filters-bar" aria-label="Filtros del observatorio">
-      <div class="filter-group filter-search">
-        <label for="search-input">Buscar colonia o sector</label>
+      <div class="control-right">
         <input
           id="search-input"
           type="search"
-          placeholder="Ej. Las Canteras, Centro, Valle de la Rosa..."
+          placeholder="Buscar colonia o sector..."
+          aria-label="Buscar colonia o sector"
           autocomplete="off"
         />
-      </div>
-
-      <div class="filter-group">
-        <label for="category-filter">Problemática predominante</label>
-        <select id="category-filter">
-          <option value="all">Todas las categorías</option>
+        <select id="risk-filter" aria-label="Filtrar por nivel de riesgo">
+          <option value="all">Riesgo: Todos</option>
+          <option value="Alto">Riesgo Alto</option>
+          <option value="Medio-Alto">Riesgo Medio-Alto</option>
+          <option value="Medio">Riesgo Medio</option>
         </select>
-      </div>
-
-      <div class="filter-group">
-        <label for="risk-filter">Nivel de riesgo</label>
-        <select id="risk-filter">
-          <option value="all">Todos los niveles</option>
-          <option value="Alto">Alto</option>
-          <option value="Medio-Alto">Medio-Alto</option>
-          <option value="Medio">Medio</option>
-        </select>
-      </div>
-
-      <div class="filter-actions">
-        <button id="btn-reset" type="button" class="btn-secondary">Restablecer</button>
+        <button id="btn-reset" type="button" class="btn-ghost">Limpiar</button>
       </div>
     </section>
 
-    <!-- Sección 1: Mapa Interactivo + Ficha de Colonia -->
-    <section id="mapa-seccion" class="map-layout">
-      <div class="panel map-panel">
-        <div class="panel-header">
+    <!-- Sección 1: Atlas Geoespacial + Expediente de Zona -->
+    <section id="mapa-seccion" class="atlas-grid">
+      <div class="atlas-map-wrap">
+        <div class="section-bar">
           <div>
-            <h3>Mapa Geoespacial de Polígonos Urbanos</h3>
-            <p class="panel-sub">Haz clic en cualquier marcador para inspeccionar su ficha criminológica</p>
+            <h2>01. Cartografía de polígonos</h2>
+            <p>Haz clic sobre cualquier círculo para abrir el expediente criminológico de esa colonia.</p>
           </div>
-          <div class="map-controls">
-            <button id="btn-map-theme" type="button" class="btn-chip">Cambiar vista de mapa</button>
-            <button id="btn-map-center" type="button" class="btn-chip">Centrar ciudad</button>
+          <div class="map-actions">
+            <button id="btn-map-theme" type="button" class="btn-ghost-sm">Modo nocturno</button>
+            <button id="btn-map-center" type="button" class="btn-ghost-sm">Recentrar</button>
           </div>
         </div>
 
-        <div id="map" role="region" aria-label="Mapa interactivo de Los Mochis"></div>
+        <div id="map" role="region" aria-label="Mapa de colonias de Los Mochis"></div>
 
-        <div class="map-legend" id="map-legend" aria-label="Leyenda de categorías"></div>
+        <div class="legend-strip" id="map-legend" aria-label="Simbología"></div>
       </div>
 
-      <aside class="panel detail-panel" id="detail-panel" aria-live="polite">
+      <aside class="dossier-card" id="detail-panel" aria-live="polite">
         <div class="detail-empty" id="detail-empty">
-          <p>Selecciona una colonia en el mapa o en la tabla para ver su perfil criminológico.</p>
+          <p>Selecciona un punto en el mapa o una fila de la tabla para revisar su expediente.</p>
         </div>
 
-        <div id="detail-content" class="detail-content hidden">
-          <div class="detail-top">
+        <div id="detail-content" class="dossier-body hidden">
+          <div class="dossier-head">
             <div>
-              <span class="detail-sector" id="detail-sector">Sector</span>
+              <span class="dossier-tag" id="detail-sector">Sector</span>
               <h3 id="detail-nombre">Colonia</h3>
             </div>
-            <span class="risk-badge" id="detail-risk-badge">Alto</span>
+            <span class="risk-stamp" id="detail-risk-badge">Alto</span>
           </div>
 
-          <div class="detail-score-row">
-            <div class="score-box">
-              <span>Índice ponderado</span>
+          <div class="dossier-metrics">
+            <div>
+              <span>Índice didáctico</span>
               <strong id="detail-score">0 / 100</strong>
             </div>
-            <div class="score-box">
-              <span>Franja horaria crítica</span>
+            <div>
+              <span>Franja crítica</span>
               <strong id="detail-horario">—</strong>
             </div>
-            <div class="score-box">
-              <span>Código Postal</span>
+            <div>
+              <span>C.P.</span>
               <strong id="detail-cp">—</strong>
             </div>
           </div>
 
-          <div class="detail-block">
+          <div class="dossier-section">
             <h4>Problemática principal</h4>
             <p id="detail-problematica"></p>
           </div>
 
-          <div class="detail-block">
+          <div class="dossier-section">
             <h4>Incidencias asociadas</h4>
-            <div class="chip-list" id="detail-delitos"></div>
+            <div class="tag-row" id="detail-delitos"></div>
           </div>
 
-          <div class="detail-block">
+          <div class="dossier-section">
+            <h4>Factores evaluados en el sector</h4>
+            <div class="factor-bars" id="detail-factors"></div>
+          </div>
+
+          <div class="dossier-section">
             <h4>Lectura criminológica</h4>
             <p id="detail-analisis"></p>
           </div>
 
-          <div class="detail-block cpted-box">
-            <h4>Prevención situacional (CPTED)</h4>
+          <div class="dossier-section dossier-cpted">
+            <h4>Intervención situacional (CPTED)</h4>
             <p id="detail-cpted"></p>
           </div>
 
-          <div class="detail-coords" id="detail-coords"></div>
+          <div class="dossier-foot" id="detail-coords"></div>
         </div>
       </aside>
     </section>
 
-    <!-- Sección 2: Gráficas Estadísticas -->
-    <section id="estadisticas-seccion" class="charts-section">
-      <div class="section-heading">
-        <h3>Análisis Estadístico e Indicadores Criminológicos</h3>
+    <!-- Sección 2: Gráficas comparativas -->
+    <section id="estadisticas-seccion" class="charts-block">
+      <div class="section-intro">
+        <h2>02. Comparativa estadística y comportamiento horario</h2>
         <p>
-          Visualización interactiva sincronizada con los filtros superiores. Haz clic en una barra del
-          ranking para enfocar esa colonia en el mapa y en el perfil radar.
+          El delito cambia según la hora y el uso de suelo: el robo patrimonial aprovecha ausencias diurnas,
+          mientras los conflictos vecinales y la violencia familiar repuntan por la noche.
         </p>
       </div>
 
-      <div class="charts-grid">
-        <article class="panel chart-card chart-wide">
-          <div class="panel-header">
+      <div class="charts-layout">
+        <article class="chart-box chart-span-2">
+          <div class="chart-head">
             <div>
-              <h4>Ranking por índice de riesgo ponderado</h4>
-              <p class="panel-sub">Ponderación didáctica multidimensional (0–100)</p>
+              <h3>Índice ponderado por colonia</h3>
+              <p>Haz clic en cualquier barra para ubicar la colonia en el mapa y actualizar el comparativo radar.</p>
             </div>
           </div>
-          <div class="chart-wrap chart-tall">
+          <div class="canvas-holder canvas-tall">
             <canvas id="chart-ranking"></canvas>
           </div>
         </article>
 
-        <article class="panel chart-card">
-          <div class="panel-header">
+        <article class="chart-box">
+          <div class="chart-head">
             <div>
-              <h4>Distribución por problemática</h4>
-              <p class="panel-sub">Proporción de colonias según categoría principal</p>
+              <h3>Perfil de riesgo vs. promedio urbano</h3>
+              <p id="radar-subtitle">Colonia seleccionada frente a los 16 polígonos</p>
             </div>
           </div>
-          <div class="chart-wrap">
-            <canvas id="chart-categorias"></canvas>
-          </div>
-        </article>
-
-        <article class="panel chart-card">
-          <div class="panel-header">
-            <div>
-              <h4>Perfil de factores criminológicos (Radar)</h4>
-              <p class="panel-sub" id="radar-subtitle">Comparativa: Colonia seleccionada vs. promedio</p>
-            </div>
-          </div>
-          <div class="chart-wrap">
+          <div class="canvas-holder">
             <canvas id="chart-radar"></canvas>
           </div>
         </article>
 
-        <article class="panel chart-card chart-wide">
-          <div class="panel-header">
+        <article class="chart-box">
+          <div class="chart-head">
             <div>
-              <h4>Curva teórica de vulnerabilidad por franja horaria</h4>
-              <p class="panel-sub">
-                Contraste entre delitos patrimoniales diurnos/vespertinos y violencia o riñas nocturnas
-              </p>
+              <h3>Composición por problemática</h3>
+              <p>Distribución de colonias según categoría dominante</p>
             </div>
           </div>
-          <div class="chart-wrap">
+          <div class="canvas-holder">
+            <canvas id="chart-categorias"></canvas>
+          </div>
+        </article>
+
+        <article class="chart-box chart-span-2">
+          <div class="chart-head">
+            <div>
+              <h3>Patrón horario teórico: delitos patrimoniales vs. violencia y riñas</h3>
+              <p>Curva didáctica basada en la teoría de las actividades cotidianas</p>
+            </div>
+          </div>
+          <div class="canvas-holder">
             <canvas id="chart-horarios"></canvas>
           </div>
         </article>
       </div>
     </section>
 
-    <!-- Sección 3: Tabla Comparativa -->
-    <section id="tabla-seccion" class="panel table-section">
-      <div class="panel-header">
+    <!-- Sección 3: Archivo / Tabla -->
+    <section id="tabla-seccion" class="archive-block">
+      <div class="section-bar">
         <div>
-          <h3>Matriz Comparativa de Colonias</h3>
-          <p class="panel-sub">Haz clic en los encabezados para ordenar los resultados</p>
+          <h2>03. Registro completo de colonias analizadas</h2>
+          <p>Ordena por nombre, zona, nivel o índice para comparar sectores.</p>
         </div>
-        <span class="table-count" id="table-count">0 registros</span>
+        <span class="mono-counter" id="table-count">0 registros</span>
       </div>
 
-      <div class="table-responsive">
+      <div class="table-scroll">
         <table>
           <thead>
             <tr>
-              <th><button type="button" class="sort-btn" data-sort="nombre">Colonia / Sector ↕</button></th>
+              <th><button type="button" class="sort-btn" data-sort="nombre">Colonia / Fracc. ↕</button></th>
               <th><button type="button" class="sort-btn" data-sort="sector">Zona ↕</button></th>
               <th>Problemática principal</th>
               <th><button type="button" class="sort-btn" data-sort="riesgoNivel">Nivel ↕</button></th>
               <th><button type="button" class="sort-btn" data-sort="indiceRiesgo">Índice ↕</button></th>
-              <th>Acción</th>
+              <th></th>
             </tr>
           </thead>
           <tbody id="table-body"></tbody>
@@ -300,67 +274,68 @@
       </div>
     </section>
 
-    <!-- Sección 4: Marco Teórico Criminológico -->
-    <section id="marco-teorico" class="theory-section">
-      <div class="section-heading">
-        <h3>Marco Teórico Criminológico y Metodología</h3>
-        <p>
-          Fundamentos teóricos aplicados al análisis territorial de la seguridad pública en Los Mochis.
-        </p>
+    <!-- Sección 4: Marco teórico en formato editorial -->
+    <section id="marco-teorico" class="methodology-block">
+      <div class="methodology-grid">
+        <div class="method-lead">
+          <p class="eyebrow">04. Encuadre Académico</p>
+          <h2>Teorías criminológicas aplicadas al territorio</h2>
+          <p>
+            Para interpretar por qué ciertas calles concentran más incidentes que otras, el análisis cruza tres
+            enfoques clásicos de la criminología ambiental y social.
+          </p>
+        </div>
+
+        <div class="method-notes">
+          <article class="note-item">
+            <span class="note-num">I.</span>
+            <div>
+              <h3>Prevención Situacional y CPTED</h3>
+              <p>
+                Analiza cómo el diseño físico del entorno (alumbrado, visibilidad, lotes baldíos, andadores estrechos y
+                casas abandonadas) facilita o inhibe la oportunidad de cometer un delito.
+              </p>
+            </div>
+          </article>
+
+          <article class="note-item">
+            <span class="note-num">II.</span>
+            <div>
+              <h3>Teoría de las Actividades Cotidianas (Cohen y Felson)</h3>
+              <p>
+                Explica que el delito ocurre cuando coinciden en espacio y tiempo un ofensor motivado, un objetivo
+                accesible y la ausencia de un guardián capaz (por ejemplo, robos a casa en horario laboral).
+              </p>
+            </div>
+          </article>
+
+          <article class="note-item">
+            <span class="note-num">III.</span>
+            <div>
+              <h3>Desorganización Social (Escuela de Chicago)</h3>
+              <p>
+                Relaciona la incidencia de violencia familiar, riñas y narcomenudeo con el debilitamiento del tejido
+                comunitario, la falta de áreas recreativas y la vulnerabilidad socioeconómica.
+              </p>
+            </div>
+          </article>
+        </div>
       </div>
 
-      <div class="theory-grid">
-        <article class="panel theory-card">
-          <span class="theory-tag">Enfoque Ambiental</span>
-          <h4>Prevención Situacional y CPTED</h4>
-          <p>
-            La metodología <em>Crime Prevention Through Environmental Design</em> analiza cómo el entorno
-            físico (alumbrado público, visibilidad natural, lotes baldíos, andadores estrechos y mantenimiento
-            urbano) reduce o facilita las oportunidades delictivas.
-          </p>
-        </article>
-
-        <article class="panel theory-card">
-          <span class="theory-tag">Enfoque de Oportunidad</span>
-          <h4>Teoría de las Actividades Cotidianas</h4>
-          <p>
-            Propuesta por Cohen y Felson, explica que un delito ocurre cuando convergen tres elementos en
-            tiempo y espacio: un <strong>ofensor motivado</strong>, un <strong>objetivo vulnerable</strong>
-            y la <strong>ausencia de un guardián capaz</strong> (como en robos a casa habitación en horario laboral).
-          </p>
-        </article>
-
-        <article class="panel theory-card">
-          <span class="theory-tag">Enfoque Sociológico</span>
-          <h4>Teoría de la Desorganización Social</h4>
-          <p>
-            Desarrollada por la Escuela de Chicago (Shaw y McKay), vincula la concentración de conflictos
-            vecinales, violencia intrafamiliar y adicciones con la fragilidad del tejido comunitario y la falta
-            de redes de apoyo institucional en polígonos periféricos.
-          </p>
-        </article>
-      </div>
-
-      <div class="panel methodology-note">
-        <h4>Nota metodológica y fuentes de referencia</h4>
-        <p>
-          Este sitio es un recurso <strong>académico y didáctico</strong> de Criminología. La selección de
-          colonias y problemáticas referenciadas proviene de reportes hemerográficos locales y mapeos preventivos
-          de la <strong>Secretaría de Seguridad y Protección Ciudadana de Ahome (SSyPC)</strong>, atención al
-          <strong>911</strong>, <strong>Secretaría de las Mujeres</strong> y el contexto de percepción urbana de
-          la <strong>ENSU (INEGI)</strong>. Los valores numéricos (0–100) del índice de riesgo, los ejes del
-          gráfico radar y la curva horaria constituyen una <em>escala de ponderación didáctica</em> construida para
-          comparar factores situacionales y no sustituyen las estadísticas oficiales de carpetas de investigación
-          de la Fiscalía General del Estado de Sinaloa (FGE) o del SESNSP.
-        </p>
+      <div class="sources-box">
+        <strong>Nota metodológica y fuentes:</strong> Las colonias y problemáticas referenciadas se basan en mapeos
+        preventivos locales y cobertura periodística de Los Mochis (SSyPC Ahome, llamadas al 911, Secretaría de las
+        Mujeres) junto con el contexto nacional de percepción ENSU-INEGI. Los puntajes numéricos (0–100) y curvas
+        horarias representan una <em>escala de ponderación didáctica</em> construida para este trabajo escolar y no
+        sustituyen cifras oficiales de carpetas de investigación de la FGE Sinaloa ni del SESNSP.
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="container footer-inner">
-      <p>Observatorio Criminológico Escolar · Los Mochis, Sinaloa (Ahome)</p>
-      <p>Proyecto educativo · Datos demostrativos basados en mapeos públicos de referencia</p>
+  <footer class="site-footer">
+    <div class="container footer-flex">
+      <span>Observatorio Escolar de Criminología · Los Mochis, Sinaloa</span>
+      <span>Fuentes de referencia: SSyPC Ahome · 911 · ENSU-INEGI</span>
     </div>
   </footer>
 
