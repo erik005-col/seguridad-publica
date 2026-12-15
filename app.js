@@ -2,14 +2,77 @@
   const data = window.OBSERVATORIO_DATA;
   if (!data) return;
 
+  const CPTED_ITEMS = [
+    {
+      id: "alumbrado",
+      title: "Alumbrado público deficiente o apagado",
+      desc: "Zonas oscuras o luminarias cubiertas por ramas.",
+      weight: 16,
+      rec: "Instalar o rehabilitar luminarias LED peatonales y podar árboles que bloquean la luz."
+    },
+    {
+      id: "baldios",
+      title: "Lotes baldíos o maleza alta",
+      desc: "Terrenos sin cerco o visibilidad obstruida desde la calle.",
+      weight: 14,
+      rec: "Limpieza periódica, cercado permeable y recuperación comunitaria de predios baldíos."
+    },
+    {
+      id: "abandonadas",
+      title: "Casas abandonadas o vandalizadas",
+      desc: "Inmuebles deshabitados que sirven de refugio u ocultamiento.",
+      weight: 15,
+      rec: "Gestión municipal de tapiado seguro o rehabilitación habitacional para frenar deterioro."
+    },
+    {
+      id: "puntos-ciegos",
+      title: "Bardas altas o andadores estrechos",
+      desc: "Poca vigilancia natural desde ventanas y fachadas.",
+      weight: 12,
+      rec: "Mejorar líneas de visión (ventanas/rejas abiertas) y señalizar rutas peatonales seguras."
+    },
+    {
+      id: "flujo-nocturno",
+      title: "Bajo flujo peatonal en la noche",
+      desc: "Calles solas después de las 20:00 horas.",
+      weight: 11,
+      rec: "Activar usos mixtos vespertinos (comercio formal o actividades deportivas) y rondines."
+    },
+    {
+      id: "sin-red-vecinal",
+      title: "Sin red vecinal ni cámaras de vigilancia",
+      desc: "Ausencia de comunicación entre vecinos o botones de alerta.",
+      weight: 10,
+      rec: "Conformar comités de vecinos vigilantes enlazados al 911 y cámaras comunitarias."
+    },
+    {
+      id: "vias-escape",
+      title: "Cercanía a vías rápidas de escape",
+      desc: "Entronques a bulevares o salidas carreteras sin control.",
+      weight: 10,
+      rec: "Colocar arcos lectores o cámaras en entronques clave y mejorar la iluminación en esquinas."
+    },
+    {
+      id: "consumo-publico",
+      title: "Consumo de sustancias o riñas frecuentes",
+      desc: "Conflictividad recurrente en parques o vía pública.",
+      weight: 12,
+      rec: "Combinar policía de proximidad con intervención preventiva y programas juveniles."
+    }
+  ];
+
   const state = {
     search: "",
     category: "all",
     risk: "all",
     selectedId: data.colonias[0].id,
+    compareAId: data.colonias[0].id,
+    compareBId: "las-fuentes",
     sortKey: "indiceRiesgo",
     sortAsc: false,
-    darkTiles: false
+    darkTiles: false,
+    heatmapMode: false,
+    cptedChecked: new Set(["alumbrado", "baldios"])
   };
 
   const els = {
@@ -22,8 +85,10 @@
     searchInput: document.getElementById("search-input"),
     riskFilter: document.getElementById("risk-filter"),
     btnReset: document.getElementById("btn-reset"),
+    btnMapHeatmap: document.getElementById("btn-map-heatmap"),
     btnMapTheme: document.getElementById("btn-map-theme"),
     btnMapCenter: document.getElementById("btn-map-center"),
+    btnMapAhome: document.getElementById("btn-map-ahome"),
     btnPrint: document.getElementById("btn-print"),
     mapLegend: document.getElementById("map-legend"),
     detailEmpty: document.getElementById("detail-empty"),
@@ -40,12 +105,34 @@
     detailAnalisis: document.getElementById("detail-analisis"),
     detailCpted: document.getElementById("detail-cpted"),
     detailCoords: document.getElementById("detail-coords"),
+    compareA: document.getElementById("compare-a"),
+    compareB: document.getElementById("compare-b"),
+    btnSwapCompare: document.getElementById("btn-swap-compare"),
+    compareDelta: document.getElementById("compare-delta"),
+    compareCardA: document.getElementById("compare-card-a"),
+    compareCardB: document.getElementById("compare-card-b"),
+    compareLabelA: document.getElementById("compare-label-a"),
+    compareLabelB: document.getElementById("compare-label-b"),
+    compareBars: document.getElementById("compare-bars"),
+    compareSummary: document.getElementById("compare-summary"),
     radarSubtitle: document.getElementById("radar-subtitle"),
+    cptedChecklist: document.getElementById("cpted-checklist"),
+    btnCptedReset: document.getElementById("btn-cpted-reset"),
+    cptedScoreLabel: document.getElementById("cpted-score-label"),
+    cptedLevelBadge: document.getElementById("cpted-level-badge"),
+    cptedMeterFill: document.getElementById("cpted-meter-fill"),
+    cptedDiagnosis: document.getElementById("cpted-diagnosis"),
+    cptedRecommendations: document.getElementById("cpted-recommendations"),
     tableBody: document.getElementById("table-body"),
-    tableCount: document.getElementById("table-count")
+    tableCount: document.getElementById("table-count"),
+    btnExportCsv: document.getElementById("btn-export-csv")
   };
 
   els.ensuResumen.textContent = data.contextoEnsu.resumen;
+
+  // Botón inicial "Todas (N)"
+  const allTab = els.categoryTabs.querySelector('[data-category="all"]');
+  if (allTab) allTab.textContent = `Todas (${data.colonias.length})`;
 
   // Poblar pestañas de categoría y simbología
   Object.entries(data.categorias).forEach(([key, cat]) => {
@@ -63,6 +150,21 @@
     els.mapLegend.appendChild(legendItem);
   });
 
+  // Poblar selectores del comparador
+  data.colonias.forEach((col) => {
+    const optA = document.createElement("option");
+    optA.value = col.id;
+    optA.textContent = `${col.nombre} (${col.sector})`;
+    els.compareA.appendChild(optA);
+
+    const optB = document.createElement("option");
+    optB.value = col.id;
+    optB.textContent = `${col.nombre} (${col.sector})`;
+    els.compareB.appendChild(optB);
+  });
+  els.compareA.value = state.compareAId;
+  els.compareB.value = state.compareBId;
+
   // Inicializar mapa OpenStreetMap
   const map = L.map("map", {
     center: data.centroMapa,
@@ -78,13 +180,13 @@
   const mapEl = document.getElementById("map");
   const markersLayer = L.layerGroup().addTo(map);
   const markerById = new Map();
+  let heatLayer = null;
 
   let rankingChart = null;
   let categoriesChart = null;
   let radarChart = null;
   let hoursChart = null;
 
-  // Estética editorial para Chart.js
   Chart.defaults.color = "#57534e";
   Chart.defaults.borderColor = "#e5e0d5";
   Chart.defaults.font.family = "'Plus Jakarta Sans', system-ui, sans-serif";
@@ -101,6 +203,24 @@
       const matchesCat = state.category === "all" || col.categoria === state.category;
       const matchesRisk = state.risk === "all" || col.riesgoNivel === state.risk;
       return matchesSearch && matchesCat && matchesRisk;
+    });
+  }
+
+  function getSortedColonias(filtered) {
+    const riskWeight = { Alto: 3, "Medio-Alto": 2, Medio: 1 };
+    return [...filtered].sort((a, b) => {
+      let valA = a[state.sortKey];
+      let valB = b[state.sortKey];
+
+      if (state.sortKey === "riesgoNivel") {
+        valA = riskWeight[valA] || 0;
+        valB = riskWeight[valB] || 0;
+      }
+
+      if (typeof valA === "string") {
+        return state.sortAsc ? valA.localeCompare(valB, "es") : valB.localeCompare(valA, "es");
+      }
+      return state.sortAsc ? valA - valB : valB - valA;
     });
   }
 
@@ -137,6 +257,27 @@
   function renderMap(filtered) {
     markersLayer.clearLayers();
     markerById.clear();
+    if (heatLayer) {
+      map.removeLayer(heatLayer);
+      heatLayer = null;
+    }
+
+    if (state.heatmapMode && typeof L.heatLayer === "function") {
+      const heatPoints = filtered.map((col) => [col.lat, col.lng, col.indiceRiesgo / 100]);
+      heatLayer = L.heatLayer(heatPoints, {
+        radius: 34,
+        blur: 24,
+        maxZoom: 15,
+        max: 1.0,
+        gradient: {
+          0.25: "#0369a1",
+          0.5: "#eab308",
+          0.75: "#ea580c",
+          1.0: "#b91c1c"
+        }
+      }).addTo(map);
+      return;
+    }
 
     filtered.forEach((col) => {
       const catColor = data.categorias[col.categoria].color;
@@ -223,22 +364,180 @@
     els.detailCoords.textContent = `Referencia cartográfica: ${col.lat.toFixed(4)}° N, ${col.lng.toFixed(4)}° O`;
   }
 
-  function renderTable(filtered) {
-    const riskWeight = { Alto: 3, "Medio-Alto": 2, Medio: 1 };
-    const sorted = [...filtered].sort((a, b) => {
-      let valA = a[state.sortKey];
-      let valB = b[state.sortKey];
+  function renderCompareCard(container, col, tagLabel) {
+    container.innerHTML = `
+      <div class="dossier-head">
+        <div>
+          <span class="dossier-tag">${tagLabel} · ${col.sector}</span>
+          <h3>${col.nombre}</h3>
+        </div>
+        <span class="risk-stamp ${getRiskClass(col.riesgoNivel)}">${col.riesgoNivel}</span>
+      </div>
+      <div class="compare-mini-grid">
+        <div>
+          <span>Índice didáctico</span>
+          <strong>${col.indiceRiesgo} / 100</strong>
+        </div>
+        <div>
+          <span>Franja crítica</span>
+          <strong>${col.horarioCritico}</strong>
+        </div>
+      </div>
+      <div class="dossier-section">
+        <h4>Problemática principal</h4>
+        <p>${col.problematicaPrincipal}</p>
+      </div>
+      <div class="dossier-section">
+        <h4>Incidencias</h4>
+        <div class="tag-row">
+          ${col.delitosAsociados.map((d) => `<span class="chip">${d}</span>`).join("")}
+        </div>
+      </div>
+      <div class="dossier-section dossier-cpted">
+        <h4>Medida clave CPTED</h4>
+        <p>${col.recomendacionCpted}</p>
+      </div>
+    `;
+  }
 
-      if (state.sortKey === "riesgoNivel") {
-        valA = riskWeight[valA] || 0;
-        valB = riskWeight[valB] || 0;
+  function renderComparator() {
+    const colA = data.colonias.find((c) => c.id === state.compareAId) || data.colonias[0];
+    const colB = data.colonias.find((c) => c.id === state.compareBId) || data.colonias[1];
+
+    renderCompareCard(els.compareCardA, colA, "Sector A");
+    renderCompareCard(els.compareCardB, colB, "Sector B");
+
+    els.compareLabelA.textContent = colA.nombre.replace("Fracc. ", "").replace("Col. ", "");
+    els.compareLabelB.textContent = colB.nombre.replace("Fracc. ", "").replace("Col. ", "");
+
+    const diff = colA.indiceRiesgo - colB.indiceRiesgo;
+    if (diff === 0) {
+      els.compareDelta.textContent = "Mismo índice (0 pts)";
+    } else if (diff > 0) {
+      els.compareDelta.textContent = `A +${diff} pts sobre B`;
+    } else {
+      els.compareDelta.textContent = `B +${Math.abs(diff)} pts sobre A`;
+    }
+
+    const factorDefs = [
+      ["vulnerabilidadSocial", "Vulnerabilidad social"],
+      ["deficitCpted", "Déficit CPTED"],
+      ["incidenciaPatrimonial", "Riesgo patrimonial"],
+      ["narcomenudeoAdicciones", "Narcomenudeo / adicciones"],
+      ["violenciaIntrafamiliar", "Violencia intrafamiliar"]
+    ];
+
+    els.compareBars.innerHTML = "";
+    let maxGapLabel = "";
+    let maxGap = -1;
+
+    factorDefs.forEach(([key, label]) => {
+      const valA = colA.factoresCriminologicos[key];
+      const valB = colB.factoresCriminologicos[key];
+      const gap = Math.abs(valA - valB);
+      if (gap > maxGap) {
+        maxGap = gap;
+        maxGapLabel = `${label} (${gap} pts de diferencia)`;
       }
 
-      if (typeof valA === "string") {
-        return state.sortAsc ? valA.localeCompare(valB, "es") : valB.localeCompare(valA, "es");
-      }
-      return state.sortAsc ? valA - valB : valB - valA;
+      const item = document.createElement("div");
+      item.className = "compare-bar-item";
+      item.innerHTML = `
+        <div class="compare-bar-head">
+          <span>${label}</span>
+          <span>${valA} vs ${valB}</span>
+        </div>
+        <div class="compare-dual-tracks">
+          <div class="dual-track"><div class="dual-fill-a" style="width:${valA}%"></div></div>
+          <div class="dual-track"><div class="dual-fill-b" style="width:${valB}%"></div></div>
+        </div>
+      `;
+      els.compareBars.appendChild(item);
     });
+
+    const mayor =
+      diff === 0
+        ? "Ambos sectores presentan el mismo puntaje global"
+        : diff > 0
+          ? `${colA.nombre} registra ${diff} puntos más que ${colB.nombre}`
+          : `${colB.nombre} registra ${Math.abs(diff)} puntos más que ${colA.nombre}`;
+
+    els.compareSummary.textContent = `${mayor}. La brecha más marcada entre ambos polígonos aparece en ${maxGapLabel.toLowerCase()}.`;
+  }
+
+  function renderCptedChecklist() {
+    els.cptedChecklist.innerHTML = "";
+    let score = 0;
+    const activeRecs = [];
+
+    CPTED_ITEMS.forEach((item) => {
+      const isChecked = state.cptedChecked.has(item.id);
+      if (isChecked) {
+        score += item.weight;
+        activeRecs.push(item.rec);
+      }
+
+      const label = document.createElement("label");
+      label.className = `cpted-option${isChecked ? " checked" : ""}`;
+      label.innerHTML = `
+        <input type="checkbox" ${isChecked ? "checked" : ""} data-cpted="${item.id}" />
+        <div>
+          <strong>${item.title}</strong>
+          <span>${item.desc}</span>
+        </div>
+      `;
+
+      label.querySelector("input").addEventListener("change", (e) => {
+        if (e.target.checked) {
+          state.cptedChecked.add(item.id);
+        } else {
+          state.cptedChecked.delete(item.id);
+        }
+        renderCptedChecklist();
+      });
+
+      els.cptedChecklist.appendChild(label);
+    });
+
+    els.cptedScoreLabel.textContent = `${score} / 100 puntos`;
+    els.cptedMeterFill.style.width = `${score}%`;
+
+    if (score >= 60) {
+      els.cptedLevelBadge.textContent = "Riesgo Alto";
+      els.cptedLevelBadge.className = "risk-stamp risk-alto";
+      els.cptedMeterFill.style.backgroundColor = "#b91c1c";
+      els.cptedDiagnosis.textContent =
+        "El entorno presenta múltiples deficiencias físicas y de vigilancia natural que incrementan la oportunidad delictiva. Se recomienda intervención prioritaria.";
+    } else if (score >= 30) {
+      els.cptedLevelBadge.textContent = "Riesgo Moderado";
+      els.cptedLevelBadge.className = "risk-stamp risk-medio-alto";
+      els.cptedMeterFill.style.backgroundColor = "#c2410c";
+      els.cptedDiagnosis.textContent =
+        "Existen vulnerabilidades situacionales puntuales que pueden reducirse con mejoras de mantenimiento urbano y organización vecinal.";
+    } else {
+      els.cptedLevelBadge.textContent = "Riesgo Bajo";
+      els.cptedLevelBadge.className = "risk-stamp risk-bajo";
+      els.cptedMeterFill.style.backgroundColor = "#15803d";
+      els.cptedDiagnosis.textContent =
+        "La cuadra muestra condiciones físicas favorables y buena vigilancia natural. Conviene mantener los hábitos preventivos actuales.";
+    }
+
+    els.cptedRecommendations.innerHTML = "";
+    if (activeRecs.length === 0) {
+      const li = document.createElement("li");
+      li.textContent = "No marcaste factores de riesgo; mantén el alumbrado y la comunicación vecinal activos.";
+      els.cptedRecommendations.appendChild(li);
+    } else {
+      activeRecs.forEach((rec) => {
+        const li = document.createElement("li");
+        li.textContent = rec;
+        els.cptedRecommendations.appendChild(li);
+      });
+    }
+  }
+
+  function renderTable(filtered) {
+    const sorted = getSortedColonias(filtered);
 
     els.tableCount.textContent = `${sorted.length} ${sorted.length === 1 ? "registro" : "registros"}`;
     els.tableBody.innerHTML = "";
@@ -269,6 +568,55 @@
 
       els.tableBody.appendChild(tr);
     });
+  }
+
+  function exportFilteredToCsv() {
+    const rows = getSortedColonias(getFilteredColonias());
+    const headers = [
+      "Colonia o Sindicatura",
+      "Sector",
+      "CP",
+      "Categoria",
+      "Nivel de Riesgo",
+      "Indice Didactico (0-100)",
+      "Problematica Principal",
+      "Horario Critico",
+      "Latitud",
+      "Longitud"
+    ];
+
+    const escapeCsv = (value) => `"${String(value).replace(/"/g, '""')}"`;
+
+    const lines = [
+      headers.map(escapeCsv).join(","),
+      ...rows.map((col) =>
+        [
+          col.nombre,
+          col.sector,
+          col.cp,
+          data.categorias[col.categoria].label,
+          col.riesgoNivel,
+          col.indiceRiesgo,
+          col.problematicaPrincipal,
+          col.horarioCritico,
+          col.lat,
+          col.lng
+        ]
+          .map(escapeCsv)
+          .join(",")
+      )
+    ];
+
+    const csvContent = "\uFEFF" + lines.join("\r\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "seguridad-publica-los-mochis-ahome.csv";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   }
 
   function renderRankingChart(filtered) {
@@ -364,7 +712,7 @@
 
   function renderRadarChart() {
     const selected = data.colonias.find((c) => c.id === state.selectedId) || data.colonias[0];
-    els.radarSubtitle.textContent = `${selected.nombre} frente al promedio de los 16 sectores`;
+    els.radarSubtitle.textContent = `${selected.nombre} frente al promedio de los ${data.colonias.length} sectores`;
 
     const keys = [
       "vulnerabilidadSocial",
@@ -402,7 +750,7 @@
             pointBackgroundColor: selectedColor
           },
           {
-            label: "Promedio ciudad (16 zonas)",
+            label: `Promedio (${data.colonias.length} zonas)`,
             data: avgValues,
             borderColor: "#57534e",
             backgroundColor: "rgba(87, 83, 78, 0.12)",
@@ -541,6 +889,13 @@
     updateAll();
   });
 
+  els.btnMapHeatmap.addEventListener("click", () => {
+    state.heatmapMode = !state.heatmapMode;
+    els.btnMapHeatmap.classList.toggle("active-mode", state.heatmapMode);
+    els.btnMapHeatmap.textContent = state.heatmapMode ? "Vista círculos" : "Mapa de calor";
+    renderMap(getFilteredColonias());
+  });
+
   els.btnMapTheme.addEventListener("click", () => {
     state.darkTiles = !state.darkTiles;
     mapEl.classList.toggle("map-dark", state.darkTiles);
@@ -550,6 +905,39 @@
   els.btnMapCenter.addEventListener("click", () => {
     map.flyTo(data.centroMapa, data.zoomInicial, { duration: 0.6 });
   });
+
+  els.btnMapAhome.addEventListener("click", () => {
+    const filtered = getFilteredColonias();
+    const list = filtered.length > 0 ? filtered : data.colonias;
+    const bounds = L.latLngBounds(list.map((c) => [c.lat, c.lng]));
+    map.fitBounds(bounds, { padding: [36, 36] });
+  });
+
+  els.compareA.addEventListener("change", (e) => {
+    state.compareAId = e.target.value;
+    renderComparator();
+  });
+
+  els.compareB.addEventListener("change", (e) => {
+    state.compareBId = e.target.value;
+    renderComparator();
+  });
+
+  els.btnSwapCompare.addEventListener("click", () => {
+    const prevA = state.compareAId;
+    state.compareAId = state.compareBId;
+    state.compareBId = prevA;
+    els.compareA.value = state.compareAId;
+    els.compareB.value = state.compareBId;
+    renderComparator();
+  });
+
+  els.btnCptedReset.addEventListener("click", () => {
+    state.cptedChecked.clear();
+    renderCptedChecklist();
+  });
+
+  els.btnExportCsv.addEventListener("click", exportFilteredToCsv);
 
   els.btnPrint.addEventListener("click", () => {
     window.print();
@@ -568,6 +956,9 @@
     });
   });
 
+  // Render inicial
   renderHoursChart();
+  renderComparator();
+  renderCptedChecklist();
   updateAll();
 })();

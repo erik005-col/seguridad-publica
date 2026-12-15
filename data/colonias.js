@@ -440,6 +440,181 @@ window.OBSERVATORIO_DATA = {
         "Alta población flotante diurna y actividad comercial. El delito sigue patrones de oportunidad (horarios comerciales) más que de vulnerabilidad habitacional.",
       recomendacionCpted:
         "Cámaras comerciales enlazadas al C4, vigilancia peatonal en zonas bancarias y ordenamiento de estacionamientos."
+    },
+    {
+      id: "toledo-corro",
+      nombre: "Col. Antonio Toledo Corro",
+      sector: "Sur-Oriente",
+      cp: "81270",
+      lat: 25.7762,
+      lng: -108.9801,
+      categoria: "faltas_rinas",
+      riesgoNivel: "Medio-Alto",
+      indiceRiesgo: 71,
+      problematicaPrincipal: "Faltas urbanas, asaltos menores y reportes vecinales",
+      delitosAsociados: ["Asalto en vía pública", "Faltas administrativas", "Robo oportunidad"],
+      horarioCritico: "20:00 - 02:00 hrs",
+      factoresCriminologicos: {
+        vulnerabilidadSocial: 70,
+        deficitCpted: 68,
+        incidenciaPatrimonial: 69,
+        narcomenudeoAdicciones: 67,
+        violenciaIntrafamiliar: 66
+      },
+      analisis:
+        "Colonia consolidada del sector sur-oriente con reportes recurrentes del fuero común atendidos por patrullaje preventivo municipal.",
+      recomendacionCpted:
+        "Reforzar iluminación en esquinas y paradas de camión, además de reactivar comités de vecinos vigilantes."
+    },
+    {
+      id: "las-mananitas",
+      nombre: "Fracc. Las Mañanitas",
+      sector: "Oriente",
+      cp: "81274",
+      lat: 25.7768,
+      lng: -108.9657,
+      categoria: "robo_casa",
+      riesgoNivel: "Medio",
+      indiceRiesgo: 65,
+      problematicaPrincipal: "Robo domiciliario y robo de autopartes",
+      delitosAsociados: ["Robo a casa habitación", "Robo de autopartes", "Faltas menores"],
+      horarioCritico: "12:00 - 17:00 y 00:00 - 04:00 hrs",
+      factoresCriminologicos: {
+        vulnerabilidadSocial: 58,
+        deficitCpted: 64,
+        incidenciaPatrimonial: 77,
+        narcomenudeoAdicciones: 54,
+        violenciaIntrafamiliar: 56
+      },
+      analisis:
+        "Fraccionamiento habitacional en la zona oriente donde los reportes se concentran en robos oportunistas a viviendas y autopartes.",
+      recomendacionCpted:
+        "Seguridad en cocheras, cámaras vecinales en accesos y coordinación preventiva en planteles escolares cercanos."
+    },
+    {
+      id: "urbi-villa-del-rey",
+      nombre: "Fracc. Urbi Villa del Rey",
+      sector: "Poniente",
+      cp: "81234",
+      lat: 25.7869,
+      lng: -109.0358,
+      categoria: "robo_casa",
+      riesgoNivel: "Medio-Alto",
+      indiceRiesgo: 69,
+      problematicaPrincipal: "Robo a casa habitación y asalto en vía pública",
+      delitosAsociados: ["Robo a casa habitación", "Asalto peatonal", "Daños a vivienda"],
+      horarioCritico: "13:00 - 18:00 y 21:00 - 02:00 hrs",
+      factoresCriminologicos: {
+        vulnerabilidadSocial: 63,
+        deficitCpted: 73,
+        incidenciaPatrimonial: 80,
+        narcomenudeoAdicciones: 60,
+        violenciaIntrafamiliar: 59
+      },
+      analisis:
+        "Sector habitacional en el poniente donde vecinos han solicitado mayor vigilancia para contener robos domiciliarios y faltas en parques.",
+      recomendacionCpted:
+        "Mantenimiento de luminarias en bulevares internos, poda de áreas verdes y rondines preventivos constantes."
+    },
+    {
+      id: "scally",
+      nombre: "Col. Scally",
+      sector: "Centro-Norte",
+      cp: "81240",
+      lat: 25.8009,
+      lng: -108.9973,
+      categoria: "robo_vehiculo",
+      riesgoNivel: "Medio",
+      indiceRiesgo: 62,
+      problematicaPrincipal: "Robo de vehículo / autopartes y operativos en vialidades",
+      delitosAsociados: ["Robo de vehículo", "Cristalazo", "Eventos viales / operativos"],
+      horarioCritico: "14:00 - 22:00 hrs",
+      factoresCriminologicos: {
+        vulnerabilidadSocial: 39,
+        deficitCpted: 52,
+        incidenciaPatrimonial: 76,
+        narcomenudeoAdicciones: 48,
+        violenciaIntrafamiliar: 36
+      },
+      analisis:
+        "Zona mixta comercial y residencial sobre corredores de alto flujo (cercana al Blvd. Antonio Rosales), susceptible a delitos de oportunidad vehicular.",
+      recomendacionCpted:
+        "Estacionamiento vigilado en corredores comerciales, videovigilancia en cruceros e iluminación peatonal."
+    },
+    {
+      id: "infonavit-macapule",
+      nombre: "Fracc. Infonavit Macapule",
+      sector: "Norponiente",
+      cp: "81228",
+      lat: 25.8050,
+      lng: -109.0150,
+      categoria: "faltas_rinas",
+      riesgoNivel: "Medio",
+      indiceRiesgo: 66,
+      problematicaPrincipal: "Faltas administrativas, riñas y robo menor",
+      delitosAsociados: ["Riñas vecinales", "Faltas administrativas", "Robo menor"],
+      horarioCritico: "19:00 - 01:00 hrs",
+      factoresCriminologicos: {
+        vulnerabilidadSocial: 64,
+        deficitCpted: 68,
+        incidenciaPatrimonial: 67,
+        narcomenudeoAdicciones: 63,
+        violenciaIntrafamiliar: 61
+      },
+      analisis:
+        "Conjunto habitacional del norponiente próximo al Blvd. Manuel J. Clouthier con dinámica similar a otros fraccionamientos de alta densidad.",
+      recomendacionCpted:
+        "Recuperación de canchas y andadores, mejora de iluminación nocturna y proximidad policial."
+    },
+    {
+      id: "topolobampo",
+      nombre: "Puerto de Topolobampo (Sindicatura)",
+      sector: "Sindicatura Sur",
+      cp: "81370",
+      lat: 25.6008,
+      lng: -109.0523,
+      categoria: "alto_impacto",
+      riesgoNivel: "Medio-Alto",
+      indiceRiesgo: 68,
+      problematicaPrincipal: "Vigilancia carretera, control portuario y faltas estacionales",
+      delitosAsociados: ["Operativos carreteros", "Faltas en zona turística", "Narcomenudeo"],
+      horarioCritico: "21:00 - 03:00 hrs",
+      factoresCriminologicos: {
+        vulnerabilidadSocial: 62,
+        deficitCpted: 70,
+        incidenciaPatrimonial: 54,
+        narcomenudeoAdicciones: 69,
+        violenciaIntrafamiliar: 58
+      },
+      analisis:
+        "Sindicatura portuaria estratégica conectada por la carretera Los Mochis–Topolobampo; requiere vigilancia coordinada en accesos y zonas de flujo turístico.",
+      recomendacionCpted:
+        "Puntos de control vial en carretera, alumbrado en malecón y callejones en ladera, y coordinación interinstitucional."
+    },
+    {
+      id: "higuera-de-zaragoza",
+      nombre: "Higuera de Zaragoza (Sindicatura)",
+      sector: "Sindicatura Poniente / Valle",
+      cp: "81330",
+      lat: 25.9672,
+      lng: -109.3002,
+      categoria: "violencia_narco",
+      riesgoNivel: "Medio",
+      indiceRiesgo: 63,
+      problematicaPrincipal: "Faltas rurales, violencia familiar y vigilancia de accesos",
+      delitosAsociados: ["Violencia familiar", "Riñas", "Vigilancia en entronques rurales"],
+      horarioCritico: "19:00 - 01:00 hrs",
+      factoresCriminologicos: {
+        vulnerabilidadSocial: 68,
+        deficitCpted: 72,
+        incidenciaPatrimonial: 50,
+        narcomenudeoAdicciones: 62,
+        violenciaIntrafamiliar: 69
+      },
+      analisis:
+        "Comunidad y sindicatura del valle de Ahome donde los retos de seguridad se vinculan con la dispersión geográfica, iluminación rural y atención familiar.",
+      recomendacionCpted:
+        "Iluminación en accesos ejidales, presencia itinerante de proximidad social y líneas de atención a violencia doméstica."
     }
   ],
   tendenciaHoraria: {

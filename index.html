@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Radiografía del Riesgo Urbano — Los Mochis, Sinaloa</title>
+  <title>Radiografía del Riesgo Urbano — Los Mochis y Ahome, Sinaloa</title>
   <meta
     name="description"
-    content="Atlas escolar de criminología sobre incidencia delictiva, prevención situacional y factores de riesgo en colonias de Los Mochis, Ahome, Sinaloa."
+    content="Atlas escolar de criminología sobre incidencia delictiva, prevención situacional y factores de riesgo en colonias de Los Mochis y sindicaturas de Ahome, Sinaloa."
   />
 
   <!-- Tipografía editorial + técnica -->
@@ -34,11 +34,13 @@
       <div class="masthead-meta">
         <span>DOSSIER DE CRIMINOLOGÍA APLICADA</span>
         <span class="dot-sep" aria-hidden="true">·</span>
-        <span>LOS MOCHIS, AHOME, SINALOA</span>
+        <span>LOS MOCHIS Y AHOME, SINALOA</span>
       </div>
       <nav class="masthead-nav" aria-label="Secciones del informe">
         <a href="#mapa-seccion">Atlas</a>
+        <a href="#comparador-seccion">Comparador</a>
         <a href="#estadisticas-seccion">Gráficas</a>
+        <a href="#cpted-seccion">Evalúa tu calle</a>
         <a href="#tabla-seccion">Archivo</a>
         <button id="btn-print" type="button" class="btn-ink-sm">Imprimir / PDF</button>
       </nav>
@@ -53,9 +55,10 @@
         <h1>¿Dónde se concentra el riesgo urbano en Los Mochis?</h1>
         <p class="lead">
           En las encuestas nacionales de percepción (ENSU-INEGI), Los Mochis suele ubicarse entre las ciudades
-          con menor sensación de inseguridad del país. Sin embargo, al bajar la lupa a nivel de calle y colonia,
-          los llamados al 911 y los reportes preventivos revelan polígonos muy distintos según el tipo de delito:
-          desde robos patrimoniales en zonas residenciales hasta violencia familiar y narcomenudeo en sectores periféricos.
+          con menor sensación de inseguridad del país. Sin embargo, al bajar la lupa a nivel de calle, colonia y
+          sindicatura de Ahome, los llamados al 911 y los reportes preventivos revelan polígonos muy distintos según el
+          tipo de delito: desde robos patrimoniales en zonas residenciales hasta violencia familiar y narcomenudeo en
+          sectores periféricos.
         </p>
       </div>
 
@@ -63,8 +66,8 @@
         <div class="summary-header">Resumen del muestreo</div>
         <dl class="summary-stats">
           <div>
-            <dt>Colonias mapeadas</dt>
-            <dd id="kpi-total">16</dd>
+            <dt>Zonas mapeadas</dt>
+            <dd id="kpi-total">23</dd>
           </div>
           <div>
             <dt>Índice medio (0–100)</dt>
@@ -86,14 +89,14 @@
     <!-- Barra de filtros limpia -->
     <section class="control-strip" aria-label="Filtros del atlas">
       <div class="category-tabs" id="category-tabs" role="group" aria-label="Filtrar por problemática">
-        <button type="button" class="tab-btn active" data-category="all">Todas (16)</button>
+        <button type="button" class="tab-btn active" data-category="all">Todas (23)</button>
       </div>
 
       <div class="control-right">
         <input
           id="search-input"
           type="search"
-          placeholder="Buscar colonia o sector..."
+          placeholder="Buscar colonia, sector o sindicatura..."
           aria-label="Buscar colonia o sector"
           autocomplete="off"
         />
@@ -113,15 +116,17 @@
         <div class="section-bar">
           <div>
             <h2>01. Cartografía de polígonos</h2>
-            <p>Haz clic sobre cualquier círculo para abrir el expediente criminológico de esa colonia.</p>
+            <p>Haz clic sobre cualquier círculo para abrir su expediente, o activa el mapa de calor.</p>
           </div>
           <div class="map-actions">
+            <button id="btn-map-heatmap" type="button" class="btn-ghost-sm">Mapa de calor</button>
             <button id="btn-map-theme" type="button" class="btn-ghost-sm">Modo nocturno</button>
-            <button id="btn-map-center" type="button" class="btn-ghost-sm">Recentrar</button>
+            <button id="btn-map-center" type="button" class="btn-ghost-sm">Los Mochis</button>
+            <button id="btn-map-ahome" type="button" class="btn-ghost-sm">Todo Ahome</button>
           </div>
         </div>
 
-        <div id="map" role="region" aria-label="Mapa de colonias de Los Mochis"></div>
+        <div id="map" role="region" aria-label="Mapa de colonias de Los Mochis y Ahome"></div>
 
         <div class="legend-strip" id="map-legend" aria-label="Simbología"></div>
       </div>
@@ -185,10 +190,47 @@
       </aside>
     </section>
 
-    <!-- Sección 2: Gráficas comparativas -->
+    <!-- Sección 2: Comparador lado a lado -->
+    <section id="comparador-seccion" class="compare-block">
+      <div class="section-bar">
+        <div>
+          <h2>02. Comparador lado a lado de colonias</h2>
+          <p>Contrasta dos sectores o sindicaturas para analizar diferencias de riesgo, horario y perfil ambiental.</p>
+        </div>
+        <button id="btn-swap-compare" type="button" class="btn-ghost-sm">⇄ Intercambiar</button>
+      </div>
+
+      <div class="compare-controls">
+        <div class="compare-select-wrap">
+          <label for="compare-a">Sector A</label>
+          <select id="compare-a"></select>
+        </div>
+        <div class="compare-delta" id="compare-delta"></div>
+        <div class="compare-select-wrap">
+          <label for="compare-b">Sector B</label>
+          <select id="compare-b"></select>
+        </div>
+      </div>
+
+      <div class="compare-grid">
+        <article class="compare-card" id="compare-card-a"></article>
+        <article class="compare-card compare-factors-card">
+          <h3>Contraste de factores (A vs. B)</h3>
+          <div class="compare-legend-inline">
+            <span><i class="swatch swatch-a"></i> <strong id="compare-label-a">Sector A</strong></span>
+            <span><i class="swatch swatch-b"></i> <strong id="compare-label-b">Sector B</strong></span>
+          </div>
+          <div id="compare-bars" class="compare-bars"></div>
+          <p id="compare-summary" class="compare-summary"></p>
+        </article>
+        <article class="compare-card" id="compare-card-b"></article>
+      </div>
+    </section>
+
+    <!-- Sección 3: Gráficas comparativas -->
     <section id="estadisticas-seccion" class="charts-block">
       <div class="section-intro">
-        <h2>02. Comparativa estadística y comportamiento horario</h2>
+        <h2>03. Comparativa estadística y comportamiento horario</h2>
         <p>
           El delito cambia según la hora y el uso de suelo: el robo patrimonial aprovecha ausencias diurnas,
           mientras los conflictos vecinales y la violencia familiar repuntan por la noche.
@@ -199,8 +241,8 @@
         <article class="chart-box chart-span-2">
           <div class="chart-head">
             <div>
-              <h3>Índice ponderado por colonia</h3>
-              <p>Haz clic en cualquier barra para ubicar la colonia en el mapa y actualizar el comparativo radar.</p>
+              <h3>Índice ponderado por colonia o sindicatura</h3>
+              <p>Haz clic en cualquier barra para ubicar la zona en el mapa y actualizar el comparativo radar.</p>
             </div>
           </div>
           <div class="canvas-holder canvas-tall">
@@ -212,7 +254,7 @@
           <div class="chart-head">
             <div>
               <h3>Perfil de riesgo vs. promedio urbano</h3>
-              <p id="radar-subtitle">Colonia seleccionada frente a los 16 polígonos</p>
+              <p id="radar-subtitle">Colonia seleccionada frente a los 23 sectores</p>
             </div>
           </div>
           <div class="canvas-holder">
@@ -224,7 +266,7 @@
           <div class="chart-head">
             <div>
               <h3>Composición por problemática</h3>
-              <p>Distribución de colonias según categoría dominante</p>
+              <p>Distribución de zonas según categoría dominante</p>
             </div>
           </div>
           <div class="canvas-holder">
@@ -246,21 +288,63 @@
       </div>
     </section>
 
-    <!-- Sección 3: Archivo / Tabla -->
+    <!-- Sección 4: Checklist interactivo CPTED -->
+    <section id="cpted-seccion" class="cpted-block">
+      <div class="section-bar">
+        <div>
+          <h2>04. Evalúa tu calle: checklist interactivo CPTED</h2>
+          <p>
+            Marca las condiciones observables en una cuadra o parque para calcular su vulnerabilidad situacional y
+            obtener medidas preventivas.
+          </p>
+        </div>
+        <button id="btn-cpted-reset" type="button" class="btn-ghost-sm">Reiniciar checklist</button>
+      </div>
+
+      <div class="cpted-grid">
+        <div class="cpted-checklist" id="cpted-checklist"></div>
+
+        <aside class="cpted-result" aria-live="polite">
+          <div class="cpted-result-head">
+            <div>
+              <span class="dossier-tag">Diagnóstico situacional</span>
+              <h3 id="cpted-score-label">0 / 100 puntos</h3>
+            </div>
+            <span class="risk-stamp risk-medio" id="cpted-level-badge">Riesgo Bajo</span>
+          </div>
+
+          <div class="cpted-meter-track">
+            <div class="cpted-meter-fill" id="cpted-meter-fill" style="width: 0%"></div>
+          </div>
+
+          <p id="cpted-diagnosis" class="cpted-diagnosis"></p>
+
+          <div class="dossier-section">
+            <h4>Recomendaciones prioritarias</h4>
+            <ul id="cpted-recommendations" class="cpted-rec-list"></ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Sección 5: Archivo / Tabla -->
     <section id="tabla-seccion" class="archive-block">
       <div class="section-bar">
         <div>
-          <h2>03. Registro completo de colonias analizadas</h2>
-          <p>Ordena por nombre, zona, nivel o índice para comparar sectores.</p>
+          <h2>05. Registro completo de colonias y sindicaturas</h2>
+          <p>Ordena por nombre, zona, nivel o índice para comparar sectores o exporta la vista actual a Excel/CSV.</p>
         </div>
-        <span class="mono-counter" id="table-count">0 registros</span>
+        <div class="table-actions-right">
+          <span class="mono-counter" id="table-count">0 registros</span>
+          <button id="btn-export-csv" type="button" class="btn-ink-sm">Descargar CSV</button>
+        </div>
       </div>
 
       <div class="table-scroll">
         <table>
           <thead>
             <tr>
-              <th><button type="button" class="sort-btn" data-sort="nombre">Colonia / Fracc. ↕</button></th>
+              <th><button type="button" class="sort-btn" data-sort="nombre">Colonia / Sindicatura ↕</button></th>
               <th><button type="button" class="sort-btn" data-sort="sector">Zona ↕</button></th>
               <th>Problemática principal</th>
               <th><button type="button" class="sort-btn" data-sort="riesgoNivel">Nivel ↕</button></th>
@@ -280,6 +364,9 @@
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
     crossorigin=""
   ></script>
+
+  <!-- Leaflet.heat plugin -->
+  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
 
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
