@@ -615,8 +615,7 @@ button {
 
 /* Archive Table */
 .archive-block {
-  padding: 2.2rem 0 2.4rem;
-  border-bottom: 1px solid var(--rule);
+  padding: 2.2rem 0 3.2rem;
 }
 
 .mono-counter {
